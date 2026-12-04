@@ -1,0 +1,32 @@
+# timeslots
+
+> Java 17+ library, no dependencies. Fixed-length booking slots on top of opening hours: list a day's slots, their availability, and validate booking requests with a precise reason. Maven: `io.github.cristianamad0:timeslots:0.1.0`. Package `io.github.cristianamad0.timeslots`.
+
+## API
+
+- `TimeRange(Instant start, Instant end)`: half-open `[start, end)`; `TimeRange.of(start, Duration)`, `overlaps`, `contains`, `encloses`, `duration`.
+- `OpeningHours.builder(ZoneId)`:
+  - `.open(DayOfWeek, LocalTime opens, LocalTime closes)`, `.open(opens, closes, DayOfWeek...)`, `.openEveryDay(opens, closes)`: several windows per day allowed; `closes <= opens` means it ends the next day (18:00-02:00); 00:00-00:00 is the whole day.
+  - `.openOn(LocalDate, opens, closes)`, `.closedOn(LocalDate)`, `.closedWhen(Predicate<LocalDate>)` (e.g. `ColombianHolidays::isHoliday`).
+  - Priority per date: `openOn`/`closedOn` > `closedWhen` > weekly hours.
+  - `.build()` → `on(LocalDate)` windows as `TimeRange`s, `isOpen(Instant)`, `covers(TimeRange)`.
+- `SlotCalendar.of(OpeningHours, Duration slotLength)`: slot length must be whole minutes dividing 24 h. Immutable; `withMinSlots(int)`, `withMaxSlots(int)`, `withMinimumNotice(Duration)`, `withBookingHorizon(Duration)`.
+  - `slotsOn(LocalDate)` → `List<TimeRange>` aligned to local midnight.
+  - `availabilityOn(LocalDate, Collection<TimeRange> taken, Instant now)` → `List<Slot>`; `Slot.status()` is `AVAILABLE`, `BOOKED` (overlaps taken, wins over past) or `PAST` (start <= now).
+  - `check(TimeRange request, Instant now[, Collection<TimeRange> taken])` → `Optional<Violation>`; `validate(...)` throws `BookingRuleException` with `violation()`.
+  - `Violation` order: `NOT_ALIGNED`, `INVALID_LENGTH`, `TOO_SHORT`, `TOO_LONG`, `ALREADY_STARTED`, `TOO_SOON`, `TOO_FAR_AHEAD`, `OUTSIDE_OPENING_HOURS`, `CONFLICT`.
+- `TimeRanges.conflicts(candidate, existing)`, `hasOverlaps(ranges)`, `merge(ranges)` (joins overlapping and touching), `gaps(window, busy)`.
+
+## Example
+
+```java
+OpeningHours hours = OpeningHours.builder(ZoneId.of("America/Bogota"))
+    .openEveryDay(LocalTime.of(10, 0), LocalTime.of(22, 0)).build();
+SlotCalendar cal = SlotCalendar.of(hours, Duration.ofMinutes(30)).withMaxSlots(6);
+Optional<Violation> v = cal.check(TimeRange.of(start, Duration.ofHours(1)), Instant.now(), taken);
+```
+
+## Docs
+
+- [README](https://github.com/cristianamad0/timeslots/blob/main/README.md): usage in Spanish and English.
+- [PostgreSQL guide](https://github.com/cristianamad0/timeslots/blob/main/docs/postgresql.md): `EXCLUDE USING gist` constraint against double bookings; map SQLState `23P01` to `Violation.CONFLICT`.
