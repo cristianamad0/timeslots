@@ -32,7 +32,7 @@ OpeningHours horario = OpeningHours.builder(bogota)
     .open(LocalTime.of(10, 0), LocalTime.of(22, 0),
           DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY)
     .open(LocalTime.of(14, 0), LocalTime.of(2, 0), DayOfWeek.FRIDAY, DayOfWeek.SATURDAY) // hasta las 2 a. m.
-    .closedOn(LocalDate.of(2026, 12, 25))
+    .closedOn(LocalDate.of(2027, 12, 25))
     .build();
 
 SlotCalendar calendario = SlotCalendar.of(horario, Duration.ofMinutes(30))
@@ -60,7 +60,7 @@ problema.ifPresent(v -> { /* NOT_ALIGNED, CONFLICT, OUTSIDE_OPENING_HOURS… */ 
 OpeningHours horario = OpeningHours.builder(bogota)
     .openEveryDay(LocalTime.of(10, 0), LocalTime.of(22, 0))
     .closedWhen(ColombianHolidays::isHoliday)
-    .openOn(LocalDate.of(2026, 12, 8), LocalTime.of(12, 0), LocalTime.of(18, 0)) // excepción puntual
+    .openOn(LocalDate.of(2027, 12, 8), LocalTime.of(12, 0), LocalTime.of(18, 0)) // excepción puntual
     .build();
 ```
 
