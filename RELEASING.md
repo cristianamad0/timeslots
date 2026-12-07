@@ -39,4 +39,6 @@ La publicación la hace GitHub Actions (`.github/workflows/release.yml`) cuando 
 
 Si prefieres que se publique sin revisión manual, cambia `central.autoPublish` a `true` en `pom.xml`.
 
+Si el workflow *Release* no arranca al crear la etiqueta (a veces GitHub no lo dispara), entra a *Actions* → *Release* → *Run workflow*, elige la etiqueta en *Use workflow from* y dale *Run workflow*.
+
 Una versión publicada en Maven Central no se puede borrar ni reemplazar: si algo sale mal, publica una versión nueva.

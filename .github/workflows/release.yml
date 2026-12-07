@@ -4,6 +4,9 @@ name: Release
 on:
   push:
     tags: ['v*']
+  # To publish again if the tag push did not start a run: Actions > Release > Run workflow,
+  # and pick the tag (not a branch) under "Use workflow from".
+  workflow_dispatch:
 
 permissions:
   contents: read
