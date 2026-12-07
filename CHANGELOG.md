@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Bloques apartados mientras el cliente paga: `Hold` y `HoldPolicy` (ventana de pago y margen antes del inicio).
+- `SlotCalendar.availabilityOn(fecha, reservas, apartados, ahora)` con el estado nuevo `HELD`.
+- `SlotCalendar.check(...)` y `validate(...)` con apartados: devuelven `Violation.ON_HOLD`.
+- `SlotCalendar.checkConfirmation(...)`: decide si un pago, a tiempo o tarde, puede confirmar el apartado.
+- Los métodos de 0.1.0 no cambian. Ojo si usas `switch` sobre `Slot.Status` o `Violation` sin `default`: hay valores nuevos.
+
 ## 0.1.0
 
 Primera versión.

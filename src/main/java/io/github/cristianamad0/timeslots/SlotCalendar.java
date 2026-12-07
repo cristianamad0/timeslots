@@ -297,6 +297,116 @@ public final class SlotCalendar {
     validate(request, now, List.of());
   }
 
+  /**
+   * Returns the slots of a date with their status, taking holds into account: a slot that overlaps
+   * a booking is {@code BOOKED}; one that already started is {@code PAST}; a future one that
+   * overlaps a hold still active at {@code now} is {@code HELD}; the rest are {@code AVAILABLE}.
+   *
+   * @param date the local date
+   * @param booked confirmed bookings
+   * @param holds holds while someone pays; expired ones are ignored
+   * @param now the current instant
+   * @return the slots in order
+   */
+  public List<Slot> availabilityOn(
+      LocalDate date, Collection<TimeRange> booked, Collection<Hold> holds, Instant now) {
+    Objects.requireNonNull(holds, "holds");
+    List<TimeRange> held = Hold.activeRanges(holds, now);
+    List<Slot> result = new ArrayList<>();
+    for (Slot slot : availabilityOn(date, booked, now)) {
+      if (slot.status() == Slot.Status.AVAILABLE
+          && !TimeRanges.conflicts(slot.range(), held).isEmpty()) {
+        result.add(new Slot(slot.range(), Slot.Status.HELD));
+      } else {
+        result.add(slot);
+      }
+    }
+    return List.copyOf(result);
+  }
+
+  /**
+   * Checks a booking request against the rules, the confirmed bookings and the active holds.
+   *
+   * @param request the requested range
+   * @param now the current instant
+   * @param booked confirmed bookings
+   * @param holds holds of other people; leave out the requester's own hold, and expired ones are
+   *     ignored anyway
+   * @return the first rule broken, {@link Violation#ON_HOLD} if only a hold is in the way, or empty
+   */
+  public Optional<Violation> check(
+      TimeRange request, Instant now, Collection<TimeRange> booked, Collection<Hold> holds) {
+    Objects.requireNonNull(holds, "holds");
+    Optional<Violation> violation = check(request, now, booked);
+    if (violation.isPresent()) {
+      return violation;
+    }
+    if (!TimeRanges.conflicts(request, Hold.activeRanges(holds, now)).isEmpty()) {
+      return Optional.of(Violation.ON_HOLD);
+    }
+    return Optional.empty();
+  }
+
+  /**
+   * Decides whether a hold can become a booking when its payment arrives.
+   *
+   * <p>A payment in time always confirms it (unless the range was booked anyway, which means the
+   * data is inconsistent). A payment that arrives after the hold expired still confirms it if the
+   * range has not started and nobody booked or held it meanwhile; otherwise the payment should be
+   * refunded or the booking moved.
+   *
+   * @param hold the hold being paid
+   * @param paidAt when the payment was approved
+   * @param booked confirmed bookings
+   * @param otherHolds holds of other people; {@code hold} itself is ignored if present
+   * @return empty if it can be confirmed, or {@link Violation#ALREADY_STARTED}, {@link
+   *     Violation#CONFLICT} or {@link Violation#ON_HOLD}
+   */
+  public Optional<Violation> checkConfirmation(
+      Hold hold, Instant paidAt, Collection<TimeRange> booked, Collection<Hold> otherHolds) {
+    Objects.requireNonNull(hold, "hold");
+    Objects.requireNonNull(paidAt, "paidAt");
+    Objects.requireNonNull(booked, "booked");
+    Objects.requireNonNull(otherHolds, "otherHolds");
+    if (!TimeRanges.conflicts(hold.range(), booked).isEmpty()) {
+      return Optional.of(Violation.CONFLICT);
+    }
+    if (hold.paidInTime(paidAt)) {
+      return Optional.empty();
+    }
+    if (!hold.range().start().isAfter(paidAt)) {
+      return Optional.of(Violation.ALREADY_STARTED);
+    }
+    List<Hold> others = new ArrayList<>();
+    for (Hold other : otherHolds) {
+      if (!other.equals(hold)) {
+        others.add(other);
+      }
+    }
+    if (!TimeRanges.conflicts(hold.range(), Hold.activeRanges(others, paidAt)).isEmpty()) {
+      return Optional.of(Violation.ON_HOLD);
+    }
+    return Optional.empty();
+  }
+
+  /**
+   * Like {@link #check(TimeRange, Instant, Collection, Collection)}, but throws.
+   *
+   * @param request the requested range
+   * @param now the current instant
+   * @param booked confirmed bookings
+   * @param holds holds of other people
+   * @throws BookingRuleException with the {@link Violation}
+   */
+  public void validate(
+      TimeRange request, Instant now, Collection<TimeRange> booked, Collection<Hold> holds) {
+    Optional<Violation> violation = check(request, now, booked, holds);
+    if (violation.isPresent()) {
+      throw new BookingRuleException(
+          violation.get(), "Booking " + request + " rejected: " + violation.get());
+    }
+  }
+
   private Instant firstBoundaryAtOrAfter(Instant instant) {
     ZonedDateTime local = instant.atZone(hours.zone());
     ZonedDateTime midnight = local.toLocalDate().atStartOfDay(hours.zone());

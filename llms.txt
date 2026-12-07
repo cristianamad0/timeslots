@@ -1,6 +1,6 @@
 # timeslots
 
-> Java 17+ library, no dependencies. Fixed-length booking slots on top of opening hours: list a day's slots, their availability, and validate booking requests with a precise reason. Maven: `io.github.cristianamad0:timeslots:0.1.0`. Package `io.github.cristianamad0.timeslots`.
+> Java 17+ library, no dependencies. Fixed-length booking slots on top of opening hours: list a day's slots, their availability, and validate booking requests with a precise reason. Maven: `io.github.cristianamad0:timeslots:0.2.0`. Package `io.github.cristianamad0.timeslots`.
 
 ## API
 
@@ -14,7 +14,11 @@
   - `slotsOn(LocalDate)` → `List<TimeRange>` aligned to local midnight.
   - `availabilityOn(LocalDate, Collection<TimeRange> taken, Instant now)` → `List<Slot>`; `Slot.status()` is `AVAILABLE`, `BOOKED` (overlaps taken, wins over past) or `PAST` (start <= now).
   - `check(TimeRange request, Instant now[, Collection<TimeRange> taken])` → `Optional<Violation>`; `validate(...)` throws `BookingRuleException` with `violation()`.
-  - `Violation` order: `NOT_ALIGNED`, `INVALID_LENGTH`, `TOO_SHORT`, `TOO_LONG`, `ALREADY_STARTED`, `TOO_SOON`, `TOO_FAR_AHEAD`, `OUTSIDE_OPENING_HOURS`, `CONFLICT`.
+  - `Violation` order: `NOT_ALIGNED`, `INVALID_LENGTH`, `TOO_SHORT`, `TOO_LONG`, `ALREADY_STARTED`, `TOO_SOON`, `TOO_FAR_AHEAD`, `OUTSIDE_OPENING_HOURS`, `CONFLICT`, then `ON_HOLD` (only with holds).
+- Holds while a customer pays (0.2.0): `HoldPolicy.of(Duration paymentWindow).releasedBeforeStart(Duration)`; `policy.place(range, now)` → `Optional<Hold>` (empty if the start is too close); `Hold(range, expiresAt)`: `isActiveAt`, `paidInTime`, `remainingAt`, static `activeRanges(holds, now)`, `expired(holds, now)`.
+  - `availabilityOn(date, booked, holds, now)` → adds status `HELD` for future slots under an active hold.
+  - `check(request, now, booked, holds)` → `Violation.ON_HOLD` after every other rule; leave the requester's own hold out. `validate(...)` with holds too.
+  - `checkConfirmation(hold, paidAt, booked, otherHolds)` → empty if the payment can confirm it (in time, or late but still free); else `CONFLICT`, `ON_HOLD` or `ALREADY_STARTED`.
 - `TimeRanges.conflicts(candidate, existing)`, `hasOverlaps(ranges)`, `merge(ranges)` (joins overlapping and touching), `gaps(window, busy)`.
 
 ## Example
