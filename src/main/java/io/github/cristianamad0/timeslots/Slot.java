@@ -40,6 +40,12 @@ public record Slot(TimeRange range, Status status) {
     BOOKED,
 
     /** Free, but it has already started. */
-    PAST
+    PAST,
+
+    /**
+     * Set aside by an active {@link Hold} while someone pays. Only returned by the availability
+     * methods that take holds.
+     */
+    HELD
   }
 }
