@@ -28,5 +28,11 @@ public enum Violation {
   OUTSIDE_OPENING_HOURS,
 
   /** The booking overlaps a range that is already taken. */
-  CONFLICT
+  CONFLICT,
+
+  /**
+   * The booking overlaps a range someone else is holding while they pay. It may be free again when
+   * the {@link Hold} expires. Only returned by the checks that take holds.
+   */
+  ON_HOLD
 }

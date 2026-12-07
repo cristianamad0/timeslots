@@ -9,6 +9,7 @@ Sirve para canchas, consolas, salas de estudio, consultorios, barberías o cualq
 - **Horario de atención** por día de la semana, con varias franjas por día, horarios que pasan de medianoche (18:00–02:00), días especiales y reglas de cierre (por ejemplo, festivos).
 - **Bloques del día** alineados a la hora local, y su **disponibilidad**: libre, reservado o ya pasó.
 - **Validación** de una reserva con el motivo exacto del rechazo: no alineada, duración inválida, muy corta o muy larga, ya empezó, sin la anticipación mínima, demasiado adelante, fuera del horario o cruzada con otra.
+- **Bloques apartados mientras pagan** (anticipo): ocupan el bloque hasta que vencen, se liberan solos y deciden si un pago que llegó tarde todavía puede confirmar la reserva.
 - **Utilidades de rangos**: cruces, unión de rangos y espacios libres.
 
 ## Instalación
@@ -17,11 +18,11 @@ Sirve para canchas, consolas, salas de estudio, consultorios, barberías o cualq
 <dependency>
   <groupId>io.github.cristianamad0</groupId>
   <artifactId>timeslots</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 
-Gradle: `implementation("io.github.cristianamad0:timeslots:0.1.0")`
+Gradle: `implementation("io.github.cristianamad0:timeslots:0.2.0")`
 
 ## Uso
 
@@ -51,6 +52,32 @@ TimeRange pedido = TimeRange.of(inicio, Duration.ofHours(1));
 Optional<Violation> problema = calendario.check(pedido, Instant.now(), ocupados);
 problema.ifPresent(v -> { /* NOT_ALIGNED, CONFLICT, OUTSIDE_OPENING_HOURS… */ });
 ```
+
+### Apartar un bloque mientras pagan el anticipo
+
+Cuando alguien elige un bloque y va a pagar, apártalo con un `Hold`: nadie más lo puede tomar hasta que venza, y al vencer queda libre sin borrar nada.
+
+```java
+HoldPolicy politica = HoldPolicy.of(Duration.ofMinutes(15))   // 15 minutos para pagar
+    .releasedBeforeStart(Duration.ofMinutes(30));              // y libre 30 min antes de empezar
+
+Optional<Violation> problema = calendario.check(pedido, Instant.now(), reservas, apartados);
+// ON_HOLD si otra persona lo tiene apartado; CONFLICT si ya está reservado
+
+Optional<Hold> apartado = politica.place(pedido, Instant.now());
+// vacío: empieza muy pronto para apartarlo; pide el pago completo
+apartado.get().remainingAt(Instant.now()); // para el contador "te quedan 12 minutos"
+
+// Disponibilidad con los bloques apartados en estado HELD
+calendario.availabilityOn(hoy, reservas, apartados, Instant.now());
+
+// Llegó el pago: ¿se puede confirmar?
+calendario.checkConfirmation(apartado.get(), pagadoEn, reservas, apartados);
+// vacío: confirma. Si llegó tarde y el bloque ya se ocupó o empezó: CONFLICT, ON_HOLD o
+// ALREADY_STARTED, y toca devolver el dinero o mover la reserva.
+```
+
+Los apartados vencidos se pueden quedar en la lista: se ignoran. `Hold.expired(apartados, ahora)` te dice cuáles marcar como vencidos en la base de datos. En PostgreSQL, guarda los apartados en la misma tabla de reservas (estado pendiente y `expires_at`) para que la restricción contra cruces también los cubra, y márcalos como vencidos con una tarea programada.
 
 ### Cerrar en festivos
 
@@ -91,4 +118,4 @@ Mira [CONTRIBUTING.md](CONTRIBUTING.md). Algunas ideas: bloques con precio por f
 
 ## English
 
-Fixed-length booking slots on top of opening hours for Java 17+, with no dependencies: weekly hours with several windows per day and overnight windows, date overrides and closing rules (for example public holidays), the slots of a day with their availability, validation of booking requests with a precise reason, and helpers for conflicts, merging and free gaps. See the examples above; the API is in English.
+Fixed-length booking slots on top of opening hours for Java 17+, with no dependencies: weekly hours with several windows per day and overnight windows, date overrides and closing rules (for example public holidays), the slots of a day with their availability, validation of booking requests with a precise reason, holds that block a slot while the customer pays and expire on their own, and helpers for conflicts, merging and free gaps. See the examples above; the API is in English.
