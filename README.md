@@ -106,6 +106,12 @@ Validar en Java no basta si llegan dos peticiones al mismo tiempo. En PostgreSQL
 - La duración del bloque debe dividir las 24 horas (5, 10, 15, 20, 30, 60, 120… minutos).
 - Todo es inmutable y seguro entre hilos.
 
+## Seguridad
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/timeslots/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/timeslots)
+
+Cada semana y en cada cambio a `main`, [OpenSSF Scorecard](https://scorecard.dev) revisa las prácticas de seguridad del repositorio: permisos de los workflows, acciones fijadas, dependencias al día y política de seguridad, entre otras. El detalle queda en la pestaña *Security* de GitHub.
+
 ## Contribuir
 
 Mira [CONTRIBUTING.md](CONTRIBUTING.md). Algunas ideas: bloques con precio por franja, capacidad por bloque (varios cupos), exportar disponibilidad a iCalendar.
