@@ -1,6 +1,6 @@
 # timeslots
 
-[![CI](https://github.com/cristianamad0/timeslots/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/timeslots/actions/workflows/ci.yml) [![Maven Central](https://img.shields.io/maven-central/v/io.github.cristianamad0/timeslots)](https://central.sonatype.com/artifact/io.github.cristianamad0/timeslots) [![Javadoc](https://www.javadoc.io/badge/io.github.cristianamad0/timeslots.svg)](https://www.javadoc.io/doc/io.github.cristianamad0/timeslots)
+[![CI](https://github.com/cristianamad0/timeslots/actions/workflows/ci.yml/badge.svg)](https://github.com/cristianamad0/timeslots/actions/workflows/ci.yml) [![Maven Central](https://img.shields.io/maven-central/v/io.github.cristianamad0/timeslots)](https://central.sonatype.com/artifact/io.github.cristianamad0/timeslots) [![Javadoc](https://www.javadoc.io/badge/io.github.cristianamad0/timeslots.svg)](https://www.javadoc.io/doc/io.github.cristianamad0/timeslots) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18332/badge)](https://www.bestpractices.dev/projects/18332)
 
 Reservas por bloques de tiempo fijos (15, 30, 60 minutos…) sobre un horario de atención, para Java 17+ y **sin dependencias**.
 
@@ -111,6 +111,8 @@ Validar en Java no basta si llegan dos peticiones al mismo tiempo. En PostgreSQL
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/timeslots/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/timeslots)
 
 Cada semana y en cada cambio a `main`, [OpenSSF Scorecard](https://scorecard.dev) revisa las prácticas de seguridad del repositorio: permisos de los workflows, acciones fijadas, dependencias al día y política de seguridad, entre otras. El detalle queda en la pestaña *Security* de GitHub.
+
+Además, [CodeQL](https://codeql.github.com) revisa el código y los workflows en cada pull request, las acciones están fijadas por SHA y [SECURITY.md](SECURITY.md) explica cómo reportar una vulnerabilidad.
 
 ## Contribuir
 
