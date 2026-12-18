@@ -50,8 +50,8 @@
     <!-- false: the release workflow uploads and validates; you press "Publish" on central.sonatype.com. -->
     <central.autoPublish>false</central.autoPublish>
     <!-- Pisos de cobertura: el build falla si las pruebas cubren menos. Solo se suben. -->
-    <cobertura.lineas>0.00</cobertura.lineas>
-    <cobertura.ramas>0.00</cobertura.ramas>
+    <cobertura.lineas>0.97</cobertura.lineas>
+    <cobertura.ramas>0.89</cobertura.ramas>
   </properties>
 
   <dependencyManagement>
