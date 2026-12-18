@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar
+
+- Pruebas de propiedades con miles de casos al azar y semilla fija, piso de cobertura que hace fallar el build si baja, y una tabla de promesas y cómo se comprueban en el README. No cambia el código publicado.
+
 ## 0.2.0
 
 - Bloques apartados mientras el cliente paga: `Hold` y `HoldPolicy` (ventana de pago y margen antes del inicio).

@@ -106,6 +106,21 @@ Validar en Java no basta si llegan dos peticiones al mismo tiempo. En PostgreSQL
 - La duración del bloque debe dividir las 24 horas (5, 10, 15, 20, 30, 60, 120… minutos).
 - Todo es inmutable y seguro entre hilos.
 
+## Promesas y cómo se comprueban
+
+Solo aparece aquí lo que una prueba o el build revisa. Las pruebas de propiedades generan miles de casos al azar con una semilla fija, así que si una falla, el mensaje trae el caso y se repite igual.
+
+| Promesa | Cómo se comprueba |
+| --- | --- |
+| Los cupos de un día están alineados, duran lo pedido, salen ordenados, no se cruzan y caen dentro del horario | `PropiedadesTest`, en 500 horarios al azar con cupos de 5 a 120 minutos, en fechas de 2026 a 2028. |
+| Lo que `availabilityOn` muestra libre, `check` lo acepta; lo ocupado lo rechaza, y lo pasado da `ALREADY_STARTED` | `PropiedadesTest`, con reservas y horas actuales al azar. |
+| Nunca se aceptan dos reservas que se crucen | `PropiedadesTest` hace 60 pedidos al azar por día y revisa todas las parejas aceptadas. |
+| Funciona en Java 17 y 21 | CI compila y corre todas las pruebas en ambas versiones en cada cambio. |
+| La cobertura no baja | JaCoCo mide líneas y ramas cubiertas; el build falla si quedan por debajo del piso fijado en `pom.xml`. La cifra de cada ejecución aparece en el resumen del job de CI. |
+| Los casos conocidos dan el resultado esperado | 30 pruebas de ejemplo con valores escritos a mano. |
+
+No cubren: las pruebas de propiedades usan la zona `America/Bogota`, que no tiene cambio de hora; el cambio de horario de verano solo se revisa en una prueba de ejemplo con `Europe/Madrid`.
+
 ## Seguridad
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/cristianamad0/timeslots/badge)](https://scorecard.dev/viewer/?uri=github.com/cristianamad0/timeslots)
@@ -127,3 +142,5 @@ Mira [CONTRIBUTING.md](CONTRIBUTING.md). Algunas ideas: bloques con precio por f
 ## English
 
 Fixed-length booking slots on top of opening hours for Java 17+, with no dependencies: weekly hours with several windows per day and overnight windows, date overrides and closing rules (for example public holidays), the slots of a day with their availability, validation of booking requests with a precise reason, holds that block a slot while the customer pays and expire on their own, and helpers for conflicts, merging and free gaps. See the examples above; the API is in English.
+
+What is tested: property-based tests over thousands of random inputs (fixed seed, so any failure can be replayed), plus example tests; CI on Java 17 and 21; a JaCoCo line and branch coverage floor that fails the build if coverage drops. Details in the Spanish table above.
