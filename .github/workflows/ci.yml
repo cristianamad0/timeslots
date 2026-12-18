@@ -24,3 +24,18 @@ jobs:
       # Builds, runs the tests and generates the Javadoc and sources jars (without signing),
       # so a broken Javadoc is caught before a release.
       - run: mvn -B -Prelease -Dgpg.skip verify
+      # Muestra la cobertura medida por JaCoCo en el registro y en el resumen del job.
+      - name: Cobertura
+        if: matrix.java == '21'
+        run: |
+          for csv in $(find . -path '*/target/site/jacoco/jacoco.csv' | sort); do
+            modulo=${csv%/target/site/jacoco/jacoco.csv}
+            modulo=${modulo#./}
+            [ "$modulo" = "." ] && modulo=${GITHUB_REPOSITORY#*/}
+            awk -F, -v modulo="$modulo" 'NR > 1 { bm += $6; bc += $7; lm += $8; lc += $9 }
+              END {
+                printf "Cobertura de %s: líneas %.2f%% (%d de %d), ramas %.2f%% (%d de %d)\n",
+                  modulo, 100 * lc / (lm + lc), lc, lm + lc,
+                  (bm + bc > 0 ? 100 * bc / (bm + bc) : 100), bc, bm + bc
+              }' "$csv" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
